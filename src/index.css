@@ -1,0 +1,408 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'Chakra Petch', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    --deku-bg: #081E1B;
+    --deku-panel: #0F322D;
+    --deku-inset: #0A2420;
+    --deku-border: #1F5E53;
+    --deku-lightning: #2DD4BF;
+    --deku-emerald: #10B981;
+    --deku-crimson: #E11D48;
+    --deku-gold: #FBBF24;
+  }
+
+  html {
+    scrollbar-gutter: stable;
+    overflow-y: scroll;
+    overflow-x: clip;
+    max-width: 100%;
+    color-scheme: dark;
+  }
+
+  html, body {
+    background-color: #071917;
+  }
+
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+    font-family: var(--font-sans);
+    background-color: #071917;
+    color: #E6F7F4;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Custom Deku dark emerald scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #071917;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1D554C;
+    border-radius: 999px;
+    border: 2px solid #071917;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2DD4BF;
+  }
+}
+
+/* Full-bleed Midoriya Hero Suit Canvas (applied on root app container so nothing can override it) */
+.deku-suit-canvas {
+  background-color: #071A17;
+  background-image:
+    radial-gradient(ellipse 75% 42% at 50% -8%, rgba(45, 212, 191, 0.22) 0%, rgba(16, 185, 129, 0.09) 38%, transparent 72%),
+    radial-gradient(circle at 92% 88%, rgba(225, 29, 72, 0.11) 0%, transparent 42%),
+    radial-gradient(circle at 8% 72%, rgba(251, 191, 36, 0.06) 0%, transparent 38%),
+    radial-gradient(rgba(94, 234, 212, 0.105) 1.25px, transparent 1.25px),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(45, 212, 191, 0.024) 0px,
+      rgba(45, 212, 191, 0.024) 2px,
+      transparent 2px,
+      transparent 20px
+    );
+  background-size: 100% 100%, 100% 100%, 100% 100%, 20px 20px, 100% 100%;
+  background-attachment: fixed, fixed, fixed, scroll, fixed;
+}
+
+/* Signature MHA Anime Comic Panel Surface (Midoriya Costume Gamma Armor Plate) */
+.deku-panel {
+  position: relative;
+  background: linear-gradient(180deg, #123B34 0%, #0E302A 100%);
+  border: 2px solid #236B5E;
+  box-shadow:
+    inset 0 1px 0 rgba(94, 234, 212, 0.22),
+    0 5px 0 #03100E,
+    0 16px 32px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* Anime Character Stage: glowing Full Cowling radial energy behind transparent Deku PNG cutouts */
+.deku-portrait-stage {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 54%, rgba(45, 212, 191, 0.28) 0%, rgba(16, 185, 129, 0.11) 46%, rgba(8, 30, 27, 0.85) 80%),
+    repeating-linear-gradient(
+      -35deg,
+      rgba(94, 234, 212, 0.06) 0px,
+      rgba(94, 234, 212, 0.06) 3px,
+      transparent 3px,
+      transparent 10px
+    ),
+    #08201D;
+  border: 2px solid rgba(45, 212, 191, 0.35);
+  box-shadow:
+    inset 0 0 18px rgba(45, 212, 191, 0.14),
+    0 3px 0 #041210;
+}
+
+.deku-portrait-stage-gold {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 54%, rgba(251, 191, 36, 0.32) 0%, rgba(45, 212, 191, 0.14) 50%, rgba(8, 30, 27, 0.88) 82%),
+    #08201D;
+  border: 2px solid rgba(251, 191, 36, 0.5);
+  box-shadow:
+    inset 0 0 20px rgba(251, 191, 36, 0.16),
+    0 3px 0 #041210;
+}
+
+.deku-art-shadow {
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.48)) drop-shadow(0 0 10px rgba(45, 212, 191, 0.16));
+}
+
+.deku-skew-tag {
+  display: inline-flex;
+  align-items: center;
+  transform: skewX(-8deg);
+}
+.deku-skew-tag > * {
+  transform: skewX(8deg);
+}
+
+/* Smooth CSS Grid Accordion — zero height snap */
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@keyframes view-fade-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popover-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-view-enter {
+  animation: view-fade-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-popover-in {
+  animation: popover-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes chibi-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes chibi-pop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-6px) scale(1.07);
+  }
+  70% {
+    transform: translateY(0) scale(0.98);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes speech-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes full-cowling-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.32), 0 3px 0 #041210;
+  }
+  50% {
+    box-shadow: 0 0 18px 2px rgba(45, 212, 191, 0.42), 0 3px 0 #041210;
+  }
+}
+
+@keyframes bubble-retract {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.88) translateX(-8px);
+  }
+}
+
+@keyframes bubble-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.88) translateX(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+  }
+}
+
+.animate-bubble-retract {
+  animation: bubble-retract 170ms ease-in forwards;
+}
+
+.animate-bubble-pop {
+  animation: bubble-pop 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-full-cowling {
+  animation: full-cowling-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes timer-heartbeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.09);
+  }
+  55% {
+    transform: scale(1);
+  }
+  75% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes timer-bar-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+@keyframes answer-pop {
+  0% {
+    transform: scale(0.985);
+  }
+  50% {
+    transform: scale(1.012);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes answer-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.animate-chibi-bob {
+  animation: chibi-bob 2.8s ease-in-out infinite;
+}
+
+.animate-chibi-pop {
+  animation: chibi-pop 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-speech-fade {
+  animation: speech-fade 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-timer-heartbeat {
+  animation: timer-heartbeat 0.72s ease-in-out infinite;
+}
+
+.animate-timer-bar-pulse {
+  animation: timer-bar-pulse 0.65s ease-in-out infinite;
+}
+
+.animate-answer-pop {
+  animation: answer-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes meal-stripe-flow {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 28px 0;
+  }
+}
+
+@keyframes meal-shimmer-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes milestone-pop {
+  0% {
+    transform: scale(0.85);
+  }
+  55% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-answer-shake {
+  animation: answer-shake 0.34s ease-in-out;
+}
+
+.meal-stripes {
+  background-image: repeating-linear-gradient(
+    -55deg,
+    rgba(255, 255, 255, 0.28) 0px,
+    rgba(255, 255, 255, 0.28) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  background-size: 28px 28px;
+  animation: meal-stripe-flow 1.35s linear infinite;
+}
+
+.animate-meal-shimmer {
+  animation: meal-shimmer-sweep 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-milestone-pop {
+  animation: milestone-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

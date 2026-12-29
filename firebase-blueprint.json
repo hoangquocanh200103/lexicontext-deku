@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "Deck": {
+      "title": "Deck",
+      "description": "A user-owned vocabulary study deck extracted from an image, text, or starter pack.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the deck owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Topic title of the vocabulary deck.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "description": "Short note describing the vocabulary set.",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "sourceType": {
+          "type": "string",
+          "description": "Origin of the deck.",
+          "enum": ["starter", "image", "text", "manual"]
+        },
+        "wordCount": {
+          "type": "integer",
+          "description": "Cached count of words in this deck."
+        },
+        "masteredCount": {
+          "type": "integer",
+          "description": "Cached count of mastered words (mastery >= 4)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when deck was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when deck was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "description",
+        "sourceType",
+        "wordCount",
+        "masteredCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Word": {
+      "title": "Word",
+      "description": "An individual vocabulary word or phrase with pronunciation, Vietnamese meaning, and mastery progress.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deckId": {
+          "type": "string",
+          "description": "Parent deck ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "term": {
+          "type": "string",
+          "description": "English word or phrase.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "ipa": {
+          "type": "string",
+          "description": "Phonetic IPA transcription.",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "meaning": {
+          "type": "string",
+          "description": "Vietnamese meaning.",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "kind": {
+          "type": "string",
+          "description": "Whether the entry is a single word/collocation or a verb phrase.",
+          "enum": ["word", "phrase"]
+        },
+        "exampleNote": {
+          "type": "string",
+          "description": "Optional usage hint or memory anchor.",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Total correct answers for this term."
+        },
+        "wrongCount": {
+          "type": "integer",
+          "description": "Total incorrect answers for this term."
+        },
+        "streak": {
+          "type": "integer",
+          "description": "Current consecutive correct streak."
+        },
+        "mastery": {
+          "type": "integer",
+          "description": "Mastery level from 0 to 5."
+        },
+        "lastPracticedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server timestamp of last quiz attempt."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when word was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when word was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "deckId",
+        "term",
+        "ipa",
+        "meaning",
+        "kind",
+        "exampleNote",
+        "correctCount",
+        "wrongCount",
+        "streak",
+        "mastery",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PracticeSession": {
+      "title": "PracticeSession",
+      "description": "Immutable log of a completed contextual practice session.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the learner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deckId": {
+          "type": "string",
+          "description": "Deck practiced during this session.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deckTitle": {
+          "type": "string",
+          "description": "Snapshot title of the practiced deck.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "mode": {
+          "type": "string",
+          "description": "Exercise format selected for this session.",
+          "enum": [
+            "mixed",
+            "context_cloze",
+            "scenario_match",
+            "paraphrase_nuance",
+            "typing_context"
+          ]
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total number of questions answered."
+        },
+        "correctAnswers": {
+          "type": "integer",
+          "description": "Number of questions answered correctly."
+        },
+        "domainsUsed": {
+          "type": "array",
+          "description": "List of distinct contextual domains used in this session (max 10)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when session completed."
+        }
+      },
+      "required": [
+        "ownerId",
+        "deckId",
+        "deckTitle",
+        "mode",
+        "totalQuestions",
+        "correctAnswers",
+        "domainsUsed",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/decks/{deckId}": {
+      "schema": {
+        "$ref": "#/entities/Deck"
+      },
+      "description": "Top-level collection of user-owned vocabulary decks."
+    },
+    "/decks/{deckId}/words/{wordId}": {
+      "schema": {
+        "$ref": "#/entities/Word"
+      },
+      "description": "Subcollection of vocabulary words and phrases belonging to a deck."
+    },
+    "/practiceSessions/{sessionId}": {
+      "schema": {
+        "$ref": "#/entities/PracticeSession"
+      },
+      "description": "Append-only history of completed practice sessions."
+    }
+  }
+}

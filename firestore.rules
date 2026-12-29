@@ -1,0 +1,236 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'hoangquocanh200103@gmail.com';
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Validation Blueprints ---
+    function isValidDeck(data) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.description is string
+        && data.description.size() <= 400
+        && data.sourceType is string
+        && data.sourceType in ['starter', 'image', 'text', 'manual']
+        && data.wordCount is int
+        && data.wordCount >= 0
+        && data.wordCount <= 500
+        && data.masteredCount is int
+        && data.masteredCount >= 0
+        && data.masteredCount <= data.wordCount
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWord(data, deckId) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.deckId is string
+        && data.deckId == deckId
+        && isValidId(data.deckId)
+        && data.term is string
+        && data.term.size() >= 1
+        && data.term.size() <= 160
+        && data.ipa is string
+        && data.ipa.size() <= 100
+        && data.meaning is string
+        && data.meaning.size() >= 1
+        && data.meaning.size() <= 240
+        && data.kind is string
+        && data.kind in ['word', 'phrase']
+        && data.exampleNote is string
+        && data.exampleNote.size() <= 300
+        && data.correctCount is int
+        && data.correctCount >= 0
+        && data.correctCount <= 100000
+        && data.wrongCount is int
+        && data.wrongCount >= 0
+        && data.wrongCount <= 100000
+        && data.streak is int
+        && data.streak >= 0
+        && data.streak <= 1000
+        && data.mastery is int
+        && data.mastery >= 0
+        && data.mastery <= 5
+        && (!('lastPracticedAt' in data) || data.lastPracticedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPracticeSession(data) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.deckId is string
+        && isValidId(data.deckId)
+        && data.deckTitle is string
+        && data.deckTitle.size() >= 1
+        && data.deckTitle.size() <= 120
+        && data.mode is string
+        && data.mode in ['mixed', 'context_cloze', 'scenario_match', 'paraphrase_nuance', 'typing_context']
+        && data.totalQuestions is int
+        && data.totalQuestions >= 1
+        && data.totalQuestions <= 50
+        && data.correctAnswers is int
+        && data.correctAnswers >= 0
+        && data.correctAnswers <= data.totalQuestions
+        && data.domainsUsed is list
+        && data.domainsUsed.size() <= 10
+        && (data.domainsUsed.size() == 0 || (data.domainsUsed[0] is string && data.domainsUsed[0].size() <= 80))
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection: /decks/{deckId} ---
+    match /decks/{deckId} {
+      allow get: if isSignedIn()
+        && isValidId(deckId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(deckId)
+        && isValidDeck(incoming())
+        && (incoming().sourceType == 'starter' || isAdmin())
+        && incoming().keys().hasAll(['ownerId', 'title', 'description', 'sourceType', 'wordCount', 'masteredCount', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'title', 'description', 'sourceType', 'wordCount', 'masteredCount', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(deckId)
+        && isValidDeck(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().sourceType == existing().sourceType
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Edit deck metadata (Admin only)
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'updatedAt'])) ||
+          // Action: Sync deck counts after practicing words
+          incoming().diff(existing()).affectedKeys().hasOnly(['wordCount', 'masteredCount', 'updatedAt'])
+        );
+
+      allow delete: if isAdmin()
+        && isValidId(deckId)
+        && existing().ownerId == request.auth.uid;
+
+      // --- Subcollection: /decks/{deckId}/words/{wordId} ---
+      match /words/{wordId} {
+        allow get: if isSignedIn()
+          && isValidId(deckId)
+          && isValidId(wordId)
+          && existing().ownerId == request.auth.uid
+          && exists(/databases/$(database)/documents/decks/$(deckId))
+          && get(/databases/$(database)/documents/decks/$(deckId)).data.ownerId == request.auth.uid;
+
+        allow list: if isSignedIn()
+          && isValidId(deckId)
+          && existing().ownerId == request.auth.uid
+          && exists(/databases/$(database)/documents/decks/$(deckId))
+          && get(/databases/$(database)/documents/decks/$(deckId)).data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(deckId)
+          && isValidId(wordId)
+          && isValidWord(incoming(), deckId)
+          && incoming().keys().hasAll(['ownerId', 'deckId', 'term', 'ipa', 'meaning', 'kind', 'exampleNote', 'correctCount', 'wrongCount', 'streak', 'mastery', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'deckId', 'term', 'ipa', 'meaning', 'kind', 'exampleNote', 'correctCount', 'wrongCount', 'streak', 'mastery', 'lastPracticedAt', 'createdAt', 'updatedAt'])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/decks/$(deckId))
+          && get(/databases/$(database)/documents/decks/$(deckId)).data.ownerId == request.auth.uid;
+
+        allow update: if isVerifiedUser()
+          && isValidId(deckId)
+          && isValidId(wordId)
+          && isValidWord(incoming(), deckId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().deckId == existing().deckId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Edit vocabulary card content (Admin only)
+            (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['term', 'ipa', 'meaning', 'kind', 'exampleNote', 'updatedAt'])) ||
+            // Action: Record practice mastery progress
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['correctCount', 'wrongCount', 'streak', 'mastery', 'lastPracticedAt', 'updatedAt'])
+              && incoming().lastPracticedAt == request.time
+            )
+          )
+          && exists(/databases/$(database)/documents/decks/$(deckId))
+          && get(/databases/$(database)/documents/decks/$(deckId)).data.ownerId == request.auth.uid;
+
+        allow delete: if isAdmin()
+          && isValidId(deckId)
+          && isValidId(wordId)
+          && existing().ownerId == request.auth.uid
+          && exists(/databases/$(database)/documents/decks/$(deckId))
+          && get(/databases/$(database)/documents/decks/$(deckId)).data.ownerId == request.auth.uid;
+      }
+    }
+
+    // --- Collection: /practiceSessions/{sessionId} ---
+    match /practiceSessions/{sessionId} {
+      allow get: if isSignedIn()
+        && isValidId(sessionId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(sessionId)
+        && isValidPracticeSession(incoming())
+        && incoming().keys().hasAll(['ownerId', 'deckId', 'deckTitle', 'mode', 'totalQuestions', 'correctAnswers', 'domainsUsed', 'createdAt'])
+        && incoming().keys().hasOnly(['ownerId', 'deckId', 'deckTitle', 'mode', 'totalQuestions', 'correctAnswers', 'domainsUsed', 'createdAt'])
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/decks/$(incoming().deckId))
+        && get(/databases/$(database)/documents/decks/$(incoming().deckId)).data.ownerId == request.auth.uid;
+
+      // Terminal State Locking: Completed practice sessions are immutable
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(sessionId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}
